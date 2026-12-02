@@ -175,7 +175,7 @@ jobs:
           # Cluster resource tests run in the dedicated testacc-cluster job instead.
           SKIP_CLUSTER_RESOURCE_TESTS: "True"
           REMOTE_EXECUTION_DEPLOYMENT_ID: cmuwwjnrm02s601l1ir6trswn
-          TESTARGS: "-failfast -parallel 9"
+          TESTARGS: "-parallel 9"
         run: make testacc
 
   testacc-cluster:
