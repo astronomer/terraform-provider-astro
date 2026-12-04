@@ -131,4 +131,4 @@ api_client_gen:
 	# so schemas/deployment.go references the stable UpdateWorkerQueueRequestAstroMachine*
 	# spellings instead. Prefer prefixed constants here; a future tag addition renames the
 	# unprefixed ones and you want a compile error, not a silent change.
-	oapi-codegen -templates ./internal/clients/oapi-templates -include-tags=Environment,Deployment,Cluster,Workspace,Options,User,Invite,Team,ApiToken,AgentToken,Role,AllowedIpAddressRange -generate=types,client -package=platform_v1 "$(CORE_PLATFORM_V1_OPENAPI_SPEC)" > ./internal/clients/platform_v1/api.gen.go
+	oapi-codegen -templates ./internal/clients/oapi-templates -include-tags=Environment,Deployment,Cluster,Workspace,Options,User,Invite,Team,ApiToken,AgentToken,Role,AllowedIpAddressRange,Bundle -generate=types,client -package=platform_v1 "$(CORE_PLATFORM_V1_OPENAPI_SPEC)" > ./internal/clients/platform_v1/api.gen.go

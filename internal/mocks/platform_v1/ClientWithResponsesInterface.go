@@ -534,6 +534,80 @@ func (_m *ClientWithResponsesInterface) CreateApiTokenWithResponse(ctx context.C
 	return r0, r1
 }
 
+// CreateBundleWithBodyWithResponse provides a mock function with given fields: ctx, organizationId, deploymentId, contentType, body, reqEditors
+func (_m *ClientWithResponsesInterface) CreateBundleWithBodyWithResponse(ctx context.Context, organizationId string, deploymentId string, contentType string, body io.Reader, reqEditors ...platform_v1.RequestEditorFn) (*platform_v1.CreateBundleResponse, error) {
+	_va := make([]interface{}, len(reqEditors))
+	for _i := range reqEditors {
+		_va[_i] = reqEditors[_i]
+	}
+	var _ca []interface{}
+	_ca = append(_ca, ctx, organizationId, deploymentId, contentType, body)
+	_ca = append(_ca, _va...)
+	ret := _m.Called(_ca...)
+
+	if len(ret) == 0 {
+		panic("no return value specified for CreateBundleWithBodyWithResponse")
+	}
+
+	var r0 *platform_v1.CreateBundleResponse
+	var r1 error
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, string, io.Reader, ...platform_v1.RequestEditorFn) (*platform_v1.CreateBundleResponse, error)); ok {
+		return rf(ctx, organizationId, deploymentId, contentType, body, reqEditors...)
+	}
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, string, io.Reader, ...platform_v1.RequestEditorFn) *platform_v1.CreateBundleResponse); ok {
+		r0 = rf(ctx, organizationId, deploymentId, contentType, body, reqEditors...)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*platform_v1.CreateBundleResponse)
+		}
+	}
+
+	if rf, ok := ret.Get(1).(func(context.Context, string, string, string, io.Reader, ...platform_v1.RequestEditorFn) error); ok {
+		r1 = rf(ctx, organizationId, deploymentId, contentType, body, reqEditors...)
+	} else {
+		r1 = ret.Error(1)
+	}
+
+	return r0, r1
+}
+
+// CreateBundleWithResponse provides a mock function with given fields: ctx, organizationId, deploymentId, body, reqEditors
+func (_m *ClientWithResponsesInterface) CreateBundleWithResponse(ctx context.Context, organizationId string, deploymentId string, body platform_v1.CreateBundleRequest, reqEditors ...platform_v1.RequestEditorFn) (*platform_v1.CreateBundleResponse, error) {
+	_va := make([]interface{}, len(reqEditors))
+	for _i := range reqEditors {
+		_va[_i] = reqEditors[_i]
+	}
+	var _ca []interface{}
+	_ca = append(_ca, ctx, organizationId, deploymentId, body)
+	_ca = append(_ca, _va...)
+	ret := _m.Called(_ca...)
+
+	if len(ret) == 0 {
+		panic("no return value specified for CreateBundleWithResponse")
+	}
+
+	var r0 *platform_v1.CreateBundleResponse
+	var r1 error
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, platform_v1.CreateBundleRequest, ...platform_v1.RequestEditorFn) (*platform_v1.CreateBundleResponse, error)); ok {
+		return rf(ctx, organizationId, deploymentId, body, reqEditors...)
+	}
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, platform_v1.CreateBundleRequest, ...platform_v1.RequestEditorFn) *platform_v1.CreateBundleResponse); ok {
+		r0 = rf(ctx, organizationId, deploymentId, body, reqEditors...)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*platform_v1.CreateBundleResponse)
+		}
+	}
+
+	if rf, ok := ret.Get(1).(func(context.Context, string, string, platform_v1.CreateBundleRequest, ...platform_v1.RequestEditorFn) error); ok {
+		r1 = rf(ctx, organizationId, deploymentId, body, reqEditors...)
+	} else {
+		r1 = ret.Error(1)
+	}
+
+	return r0, r1
+}
+
 // CreateClusterWithBodyWithResponse provides a mock function with given fields: ctx, organizationId, contentType, body, reqEditors
 func (_m *ClientWithResponsesInterface) CreateClusterWithBodyWithResponse(ctx context.Context, organizationId string, contentType string, body io.Reader, reqEditors ...platform_v1.RequestEditorFn) (*platform_v1.CreateClusterResponse, error) {
 	_va := make([]interface{}, len(reqEditors))
@@ -1200,6 +1274,43 @@ func (_m *ClientWithResponsesInterface) DeleteApiTokenWithResponse(ctx context.C
 	return r0, r1
 }
 
+// DeleteBundleWithResponse provides a mock function with given fields: ctx, organizationId, deploymentId, bundleId, reqEditors
+func (_m *ClientWithResponsesInterface) DeleteBundleWithResponse(ctx context.Context, organizationId string, deploymentId string, bundleId string, reqEditors ...platform_v1.RequestEditorFn) (*platform_v1.DeleteBundleResponse, error) {
+	_va := make([]interface{}, len(reqEditors))
+	for _i := range reqEditors {
+		_va[_i] = reqEditors[_i]
+	}
+	var _ca []interface{}
+	_ca = append(_ca, ctx, organizationId, deploymentId, bundleId)
+	_ca = append(_ca, _va...)
+	ret := _m.Called(_ca...)
+
+	if len(ret) == 0 {
+		panic("no return value specified for DeleteBundleWithResponse")
+	}
+
+	var r0 *platform_v1.DeleteBundleResponse
+	var r1 error
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, string, ...platform_v1.RequestEditorFn) (*platform_v1.DeleteBundleResponse, error)); ok {
+		return rf(ctx, organizationId, deploymentId, bundleId, reqEditors...)
+	}
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, string, ...platform_v1.RequestEditorFn) *platform_v1.DeleteBundleResponse); ok {
+		r0 = rf(ctx, organizationId, deploymentId, bundleId, reqEditors...)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*platform_v1.DeleteBundleResponse)
+		}
+	}
+
+	if rf, ok := ret.Get(1).(func(context.Context, string, string, string, ...platform_v1.RequestEditorFn) error); ok {
+		r1 = rf(ctx, organizationId, deploymentId, bundleId, reqEditors...)
+	} else {
+		r1 = ret.Error(1)
+	}
+
+	return r0, r1
+}
+
 // DeleteClusterWithResponse provides a mock function with given fields: ctx, organizationId, clusterId, reqEditors
 func (_m *ClientWithResponsesInterface) DeleteClusterWithResponse(ctx context.Context, organizationId string, clusterId string, reqEditors ...platform_v1.RequestEditorFn) (*platform_v1.DeleteClusterResponse, error) {
 	_va := make([]interface{}, len(reqEditors))
@@ -1674,6 +1785,43 @@ func (_m *ClientWithResponsesInterface) GetApiTokenWithResponse(ctx context.Cont
 
 	if rf, ok := ret.Get(1).(func(context.Context, string, string, ...platform_v1.RequestEditorFn) error); ok {
 		r1 = rf(ctx, organizationId, tokenId, reqEditors...)
+	} else {
+		r1 = ret.Error(1)
+	}
+
+	return r0, r1
+}
+
+// GetBundleWithResponse provides a mock function with given fields: ctx, organizationId, deploymentId, bundleId, reqEditors
+func (_m *ClientWithResponsesInterface) GetBundleWithResponse(ctx context.Context, organizationId string, deploymentId string, bundleId string, reqEditors ...platform_v1.RequestEditorFn) (*platform_v1.GetBundleResponse, error) {
+	_va := make([]interface{}, len(reqEditors))
+	for _i := range reqEditors {
+		_va[_i] = reqEditors[_i]
+	}
+	var _ca []interface{}
+	_ca = append(_ca, ctx, organizationId, deploymentId, bundleId)
+	_ca = append(_ca, _va...)
+	ret := _m.Called(_ca...)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetBundleWithResponse")
+	}
+
+	var r0 *platform_v1.GetBundleResponse
+	var r1 error
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, string, ...platform_v1.RequestEditorFn) (*platform_v1.GetBundleResponse, error)); ok {
+		return rf(ctx, organizationId, deploymentId, bundleId, reqEditors...)
+	}
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, string, ...platform_v1.RequestEditorFn) *platform_v1.GetBundleResponse); ok {
+		r0 = rf(ctx, organizationId, deploymentId, bundleId, reqEditors...)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*platform_v1.GetBundleResponse)
+		}
+	}
+
+	if rf, ok := ret.Get(1).(func(context.Context, string, string, string, ...platform_v1.RequestEditorFn) error); ok {
+		r1 = rf(ctx, organizationId, deploymentId, bundleId, reqEditors...)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -2236,6 +2384,80 @@ func (_m *ClientWithResponsesInterface) ListApiTokensWithResponse(ctx context.Co
 	return r0, r1
 }
 
+// ListBundleVersionsWithResponse provides a mock function with given fields: ctx, organizationId, deploymentId, bundleId, params, reqEditors
+func (_m *ClientWithResponsesInterface) ListBundleVersionsWithResponse(ctx context.Context, organizationId string, deploymentId string, bundleId string, params *platform_v1.ListBundleVersionsParams, reqEditors ...platform_v1.RequestEditorFn) (*platform_v1.ListBundleVersionsResponse, error) {
+	_va := make([]interface{}, len(reqEditors))
+	for _i := range reqEditors {
+		_va[_i] = reqEditors[_i]
+	}
+	var _ca []interface{}
+	_ca = append(_ca, ctx, organizationId, deploymentId, bundleId, params)
+	_ca = append(_ca, _va...)
+	ret := _m.Called(_ca...)
+
+	if len(ret) == 0 {
+		panic("no return value specified for ListBundleVersionsWithResponse")
+	}
+
+	var r0 *platform_v1.ListBundleVersionsResponse
+	var r1 error
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, string, *platform_v1.ListBundleVersionsParams, ...platform_v1.RequestEditorFn) (*platform_v1.ListBundleVersionsResponse, error)); ok {
+		return rf(ctx, organizationId, deploymentId, bundleId, params, reqEditors...)
+	}
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, string, *platform_v1.ListBundleVersionsParams, ...platform_v1.RequestEditorFn) *platform_v1.ListBundleVersionsResponse); ok {
+		r0 = rf(ctx, organizationId, deploymentId, bundleId, params, reqEditors...)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*platform_v1.ListBundleVersionsResponse)
+		}
+	}
+
+	if rf, ok := ret.Get(1).(func(context.Context, string, string, string, *platform_v1.ListBundleVersionsParams, ...platform_v1.RequestEditorFn) error); ok {
+		r1 = rf(ctx, organizationId, deploymentId, bundleId, params, reqEditors...)
+	} else {
+		r1 = ret.Error(1)
+	}
+
+	return r0, r1
+}
+
+// ListBundlesWithResponse provides a mock function with given fields: ctx, organizationId, deploymentId, params, reqEditors
+func (_m *ClientWithResponsesInterface) ListBundlesWithResponse(ctx context.Context, organizationId string, deploymentId string, params *platform_v1.ListBundlesParams, reqEditors ...platform_v1.RequestEditorFn) (*platform_v1.ListBundlesResponse, error) {
+	_va := make([]interface{}, len(reqEditors))
+	for _i := range reqEditors {
+		_va[_i] = reqEditors[_i]
+	}
+	var _ca []interface{}
+	_ca = append(_ca, ctx, organizationId, deploymentId, params)
+	_ca = append(_ca, _va...)
+	ret := _m.Called(_ca...)
+
+	if len(ret) == 0 {
+		panic("no return value specified for ListBundlesWithResponse")
+	}
+
+	var r0 *platform_v1.ListBundlesResponse
+	var r1 error
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, *platform_v1.ListBundlesParams, ...platform_v1.RequestEditorFn) (*platform_v1.ListBundlesResponse, error)); ok {
+		return rf(ctx, organizationId, deploymentId, params, reqEditors...)
+	}
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, *platform_v1.ListBundlesParams, ...platform_v1.RequestEditorFn) *platform_v1.ListBundlesResponse); ok {
+		r0 = rf(ctx, organizationId, deploymentId, params, reqEditors...)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*platform_v1.ListBundlesResponse)
+		}
+	}
+
+	if rf, ok := ret.Get(1).(func(context.Context, string, string, *platform_v1.ListBundlesParams, ...platform_v1.RequestEditorFn) error); ok {
+		r1 = rf(ctx, organizationId, deploymentId, params, reqEditors...)
+	} else {
+		r1 = ret.Error(1)
+	}
+
+	return r0, r1
+}
+
 // ListClustersWithResponse provides a mock function with given fields: ctx, organizationId, params, reqEditors
 func (_m *ClientWithResponsesInterface) ListClustersWithResponse(ctx context.Context, organizationId string, params *platform_v1.ListClustersParams, reqEditors ...platform_v1.RequestEditorFn) (*platform_v1.ListClustersResponse, error) {
 	_va := make([]interface{}, len(reqEditors))
@@ -2643,6 +2865,80 @@ func (_m *ClientWithResponsesInterface) RemoveTeamMemberWithResponse(ctx context
 	return r0, r1
 }
 
+// RollbackBundleWithBodyWithResponse provides a mock function with given fields: ctx, organizationId, deploymentId, bundleId, contentType, body, reqEditors
+func (_m *ClientWithResponsesInterface) RollbackBundleWithBodyWithResponse(ctx context.Context, organizationId string, deploymentId string, bundleId string, contentType string, body io.Reader, reqEditors ...platform_v1.RequestEditorFn) (*platform_v1.RollbackBundleResponse, error) {
+	_va := make([]interface{}, len(reqEditors))
+	for _i := range reqEditors {
+		_va[_i] = reqEditors[_i]
+	}
+	var _ca []interface{}
+	_ca = append(_ca, ctx, organizationId, deploymentId, bundleId, contentType, body)
+	_ca = append(_ca, _va...)
+	ret := _m.Called(_ca...)
+
+	if len(ret) == 0 {
+		panic("no return value specified for RollbackBundleWithBodyWithResponse")
+	}
+
+	var r0 *platform_v1.RollbackBundleResponse
+	var r1 error
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, string, string, io.Reader, ...platform_v1.RequestEditorFn) (*platform_v1.RollbackBundleResponse, error)); ok {
+		return rf(ctx, organizationId, deploymentId, bundleId, contentType, body, reqEditors...)
+	}
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, string, string, io.Reader, ...platform_v1.RequestEditorFn) *platform_v1.RollbackBundleResponse); ok {
+		r0 = rf(ctx, organizationId, deploymentId, bundleId, contentType, body, reqEditors...)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*platform_v1.RollbackBundleResponse)
+		}
+	}
+
+	if rf, ok := ret.Get(1).(func(context.Context, string, string, string, string, io.Reader, ...platform_v1.RequestEditorFn) error); ok {
+		r1 = rf(ctx, organizationId, deploymentId, bundleId, contentType, body, reqEditors...)
+	} else {
+		r1 = ret.Error(1)
+	}
+
+	return r0, r1
+}
+
+// RollbackBundleWithResponse provides a mock function with given fields: ctx, organizationId, deploymentId, bundleId, body, reqEditors
+func (_m *ClientWithResponsesInterface) RollbackBundleWithResponse(ctx context.Context, organizationId string, deploymentId string, bundleId string, body platform_v1.RollbackBundleRequest, reqEditors ...platform_v1.RequestEditorFn) (*platform_v1.RollbackBundleResponse, error) {
+	_va := make([]interface{}, len(reqEditors))
+	for _i := range reqEditors {
+		_va[_i] = reqEditors[_i]
+	}
+	var _ca []interface{}
+	_ca = append(_ca, ctx, organizationId, deploymentId, bundleId, body)
+	_ca = append(_ca, _va...)
+	ret := _m.Called(_ca...)
+
+	if len(ret) == 0 {
+		panic("no return value specified for RollbackBundleWithResponse")
+	}
+
+	var r0 *platform_v1.RollbackBundleResponse
+	var r1 error
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, string, platform_v1.RollbackBundleRequest, ...platform_v1.RequestEditorFn) (*platform_v1.RollbackBundleResponse, error)); ok {
+		return rf(ctx, organizationId, deploymentId, bundleId, body, reqEditors...)
+	}
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, string, platform_v1.RollbackBundleRequest, ...platform_v1.RequestEditorFn) *platform_v1.RollbackBundleResponse); ok {
+		r0 = rf(ctx, organizationId, deploymentId, bundleId, body, reqEditors...)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*platform_v1.RollbackBundleResponse)
+		}
+	}
+
+	if rf, ok := ret.Get(1).(func(context.Context, string, string, string, platform_v1.RollbackBundleRequest, ...platform_v1.RequestEditorFn) error); ok {
+		r1 = rf(ctx, organizationId, deploymentId, bundleId, body, reqEditors...)
+	} else {
+		r1 = ret.Error(1)
+	}
+
+	return r0, r1
+}
+
 // RotateApiTokenWithResponse provides a mock function with given fields: ctx, organizationId, tokenId, reqEditors
 func (_m *ClientWithResponsesInterface) RotateApiTokenWithResponse(ctx context.Context, organizationId string, tokenId string, reqEditors ...platform_v1.RequestEditorFn) (*platform_v1.RotateApiTokenResponse, error) {
 	_va := make([]interface{}, len(reqEditors))
@@ -2895,6 +3191,80 @@ func (_m *ClientWithResponsesInterface) UpdateApiTokenWithResponse(ctx context.C
 
 	if rf, ok := ret.Get(1).(func(context.Context, string, string, platform_v1.UpdateApiTokenRequest, ...platform_v1.RequestEditorFn) error); ok {
 		r1 = rf(ctx, organizationId, tokenId, body, reqEditors...)
+	} else {
+		r1 = ret.Error(1)
+	}
+
+	return r0, r1
+}
+
+// UpdateBundleWithBodyWithResponse provides a mock function with given fields: ctx, organizationId, deploymentId, bundleId, contentType, body, reqEditors
+func (_m *ClientWithResponsesInterface) UpdateBundleWithBodyWithResponse(ctx context.Context, organizationId string, deploymentId string, bundleId string, contentType string, body io.Reader, reqEditors ...platform_v1.RequestEditorFn) (*platform_v1.UpdateBundleResponse, error) {
+	_va := make([]interface{}, len(reqEditors))
+	for _i := range reqEditors {
+		_va[_i] = reqEditors[_i]
+	}
+	var _ca []interface{}
+	_ca = append(_ca, ctx, organizationId, deploymentId, bundleId, contentType, body)
+	_ca = append(_ca, _va...)
+	ret := _m.Called(_ca...)
+
+	if len(ret) == 0 {
+		panic("no return value specified for UpdateBundleWithBodyWithResponse")
+	}
+
+	var r0 *platform_v1.UpdateBundleResponse
+	var r1 error
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, string, string, io.Reader, ...platform_v1.RequestEditorFn) (*platform_v1.UpdateBundleResponse, error)); ok {
+		return rf(ctx, organizationId, deploymentId, bundleId, contentType, body, reqEditors...)
+	}
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, string, string, io.Reader, ...platform_v1.RequestEditorFn) *platform_v1.UpdateBundleResponse); ok {
+		r0 = rf(ctx, organizationId, deploymentId, bundleId, contentType, body, reqEditors...)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*platform_v1.UpdateBundleResponse)
+		}
+	}
+
+	if rf, ok := ret.Get(1).(func(context.Context, string, string, string, string, io.Reader, ...platform_v1.RequestEditorFn) error); ok {
+		r1 = rf(ctx, organizationId, deploymentId, bundleId, contentType, body, reqEditors...)
+	} else {
+		r1 = ret.Error(1)
+	}
+
+	return r0, r1
+}
+
+// UpdateBundleWithResponse provides a mock function with given fields: ctx, organizationId, deploymentId, bundleId, body, reqEditors
+func (_m *ClientWithResponsesInterface) UpdateBundleWithResponse(ctx context.Context, organizationId string, deploymentId string, bundleId string, body platform_v1.UpdateBundleRequest, reqEditors ...platform_v1.RequestEditorFn) (*platform_v1.UpdateBundleResponse, error) {
+	_va := make([]interface{}, len(reqEditors))
+	for _i := range reqEditors {
+		_va[_i] = reqEditors[_i]
+	}
+	var _ca []interface{}
+	_ca = append(_ca, ctx, organizationId, deploymentId, bundleId, body)
+	_ca = append(_ca, _va...)
+	ret := _m.Called(_ca...)
+
+	if len(ret) == 0 {
+		panic("no return value specified for UpdateBundleWithResponse")
+	}
+
+	var r0 *platform_v1.UpdateBundleResponse
+	var r1 error
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, string, platform_v1.UpdateBundleRequest, ...platform_v1.RequestEditorFn) (*platform_v1.UpdateBundleResponse, error)); ok {
+		return rf(ctx, organizationId, deploymentId, bundleId, body, reqEditors...)
+	}
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, string, platform_v1.UpdateBundleRequest, ...platform_v1.RequestEditorFn) *platform_v1.UpdateBundleResponse); ok {
+		r0 = rf(ctx, organizationId, deploymentId, bundleId, body, reqEditors...)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*platform_v1.UpdateBundleResponse)
+		}
+	}
+
+	if rf, ok := ret.Get(1).(func(context.Context, string, string, string, platform_v1.UpdateBundleRequest, ...platform_v1.RequestEditorFn) error); ok {
+		r1 = rf(ctx, organizationId, deploymentId, bundleId, body, reqEditors...)
 	} else {
 		r1 = ret.Error(1)
 	}
