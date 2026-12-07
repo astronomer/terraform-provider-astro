@@ -123,6 +123,8 @@ type EnvironmentObjectPreserve struct {
 	MetricsExportAuthType    *string // METRICS_EXPORT — API does not echo it back on GET
 	DataDogApiKey            *string // METRICS_EXPORT (DATADOG)
 	DynatraceApiToken        *string // METRICS_EXPORT (DYNATRACE)
+	// Masked reads keep header names and blank the values.
+	MetricsExportHeaders map[string]string
 	// Per-link overrides, keyed by LinkPreserveKey(scope, scope_entity_id).
 	LinkOverrides map[string]*EnvironmentObjectLinkOverridePreserve
 }
@@ -137,6 +139,7 @@ type EnvironmentObjectLinkOverridePreserve struct {
 	AuthType          *string // METRICS_EXPORT override — API does not echo it back
 	DataDogApiKey     *string
 	DynatraceApiToken *string
+	Headers           map[string]string
 }
 
 // LinkPreserveKey builds the composite key used to look up per-link preserve
@@ -380,7 +383,7 @@ func (data *EnvironmentObject) populateMetricsExport(me *platform_v1.Environment
 	data.ExporterType = types.StringValue(string(me.ExporterType))
 	data.Username = types.StringPointerValue(me.Username)
 
-	headers, diags := stringMapToTFMap(me.Headers)
+	headers, diags := stringMapToTFMap(restoreMaskedHeaders(me.Headers, preserve.headers()))
 	if diags.HasError() {
 		return diags
 	}
@@ -550,7 +553,7 @@ func environmentObjectOverridesTypesObject(link *platform_v1.EnvironmentObjectLi
 		if mo.ExporterType != nil {
 			values["exporter_type"] = types.StringValue(string(*mo.ExporterType))
 		}
-		headers, diags := stringMapToTFMap(mo.Headers)
+		headers, diags := stringMapToTFMap(restoreMaskedHeaders(mo.Headers, preserve.headers()))
 		if diags.HasError() {
 			return types.Object{}, diags
 		}
@@ -615,6 +618,35 @@ func preserveSecretLink(apiVal *string, preserve *EnvironmentObjectLinkOverrideP
 		return preserveSecret(apiVal, pick(preserve))
 	}
 	return types.StringPointerValue(apiVal)
+}
+
+// restoreMaskedHeaders keeps API names and fills only blank values from prior.
+func restoreMaskedHeaders(api *map[string]string, prior map[string]string) *map[string]string {
+	if api == nil || prior == nil {
+		return api
+	}
+	restored := make(map[string]string, len(*api))
+	for name, value := range *api {
+		if priorValue, ok := prior[name]; ok && value == "" {
+			value = priorValue
+		}
+		restored[name] = value
+	}
+	return &restored
+}
+
+func (p *EnvironmentObjectPreserve) headers() map[string]string {
+	if p == nil {
+		return nil
+	}
+	return p.MetricsExportHeaders
+}
+
+func (p *EnvironmentObjectLinkOverridePreserve) headers() map[string]string {
+	if p == nil {
+		return nil
+	}
+	return p.Headers
 }
 
 // ifPreserve guards a preserve-field lookup against a nil EnvironmentObjectPreserve.

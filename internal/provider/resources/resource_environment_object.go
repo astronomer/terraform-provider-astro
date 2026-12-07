@@ -821,6 +821,9 @@ func buildPreserveFromModel(ctx context.Context, data *models.EnvironmentObject)
 		preserve.MetricsExportAuthType = data.AuthType.ValueStringPointer()
 		preserve.DataDogApiKey = data.DataDogApiKey.ValueStringPointer()
 		preserve.DynatraceApiToken = data.DynatraceApiToken.ValueStringPointer()
+		if !data.Headers.IsNull() && !data.Headers.IsUnknown() {
+			preserve.MetricsExportHeaders = tfMapToStringMap(data.Headers)
+		}
 	}
 
 	// Per-link overrides
@@ -860,6 +863,9 @@ func extractLinkOverridePreserve(ctx context.Context, overrides types.Object) (*
 	lop.AuthType = ov.AuthType.ValueStringPointer()
 	lop.DataDogApiKey = ov.DataDogApiKey.ValueStringPointer()
 	lop.DynatraceApiToken = ov.DynatraceApiToken.ValueStringPointer()
+	if !ov.Headers.IsNull() && !ov.Headers.IsUnknown() {
+		lop.Headers = tfMapToStringMap(ov.Headers)
+	}
 	return lop, nil
 }
 

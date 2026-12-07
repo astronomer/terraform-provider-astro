@@ -191,6 +191,126 @@ func TestUnit_EnvironmentObject_ReadFromResponse_MetricsExport_Preserve(t *testi
 	})
 }
 
+func TestUnit_EnvironmentObject_ReadFromResponse_MetricsExport_Headers(t *testing.T) {
+	ctx := context.Background()
+	depId := "cmq6m73on0hnl01ktk3xftlwf"
+	depKey := models.LinkPreserveKey("DEPLOYMENT", depId)
+
+	toStringMap := func(t *testing.T, m types.Map) map[string]string {
+		if m.IsNull() {
+			return nil
+		}
+		got := map[string]string{}
+		require.False(t, m.ElementsAs(ctx, &got, false).HasError())
+		return got
+	}
+
+	readObject := func(t *testing.T, api map[string]string, preserve *models.EnvironmentObjectPreserve) map[string]string {
+		obj := newMetricsExportAPIResponse(nil, nil, nil)
+		if api != nil {
+			obj.MetricsExport.Headers = &api
+		}
+		var data models.EnvironmentObject
+		require.False(t, data.ReadFromResponse(ctx, obj, preserve).HasError())
+		return toStringMap(t, data.Headers)
+	}
+
+	readLinkOverride := func(t *testing.T, api map[string]string, preserve *models.EnvironmentObjectPreserve) map[string]string {
+		obj := newMetricsExportAPIResponse(nil, nil, nil)
+		overrides := &platform_v1.EnvironmentObjectMetricsExportOverrides{}
+		if api != nil {
+			overrides.Headers = &api
+		}
+		obj.Links = &[]platform_v1.EnvironmentObjectLink{{
+			Scope:                  platform_v1.EnvironmentObjectLinkScopeDEPLOYMENT,
+			ScopeEntityId:          depId,
+			MetricsExportOverrides: overrides,
+		}}
+		var data models.EnvironmentObject
+		require.False(t, data.ReadFromResponse(ctx, obj, preserve).HasError())
+		ov := data.Links.Elements()[0].(types.Object).Attributes()["overrides"].(types.Object)
+		return toStringMap(t, ov.Attributes()["headers"].(types.Map))
+	}
+
+	objectPreserve := func(prior map[string]string) *models.EnvironmentObjectPreserve {
+		return &models.EnvironmentObjectPreserve{MetricsExportHeaders: prior}
+	}
+	linkPreserve := func(key string, prior map[string]string) *models.EnvironmentObjectPreserve {
+		return &models.EnvironmentObjectPreserve{
+			LinkOverrides: map[string]*models.EnvironmentObjectLinkOverridePreserve{key: {Headers: prior}},
+		}
+	}
+
+	tests := []struct {
+		name   string
+		api    map[string]string
+		object *models.EnvironmentObjectPreserve
+		link   *models.EnvironmentObjectPreserve
+		want   map[string]string
+	}{
+		{
+			name:   "masked values restored from prior",
+			api:    map[string]string{"Authorization": "", "X-Org": ""},
+			object: objectPreserve(map[string]string{"Authorization": "Bearer t", "X-Org": "1"}),
+			link:   linkPreserve(depKey, map[string]string{"Authorization": "Bearer t", "X-Org": "1"}),
+			want:   map[string]string{"Authorization": "Bearer t", "X-Org": "1"},
+		},
+		{
+			name:   "unmasked API value wins over prior",
+			api:    map[string]string{"X-Org": "2"},
+			object: objectPreserve(map[string]string{"X-Org": "1"}),
+			link:   linkPreserve(depKey, map[string]string{"X-Org": "1"}),
+			want:   map[string]string{"X-Org": "2"},
+		},
+		{
+			name:   "header added outside Terraform stays blank",
+			api:    map[string]string{"Authorization": "", "X-New": ""},
+			object: objectPreserve(map[string]string{"Authorization": "Bearer t"}),
+			link:   linkPreserve(depKey, map[string]string{"Authorization": "Bearer t"}),
+			want:   map[string]string{"Authorization": "Bearer t", "X-New": ""},
+		},
+		{
+			name:   "header removed outside Terraform is not restored",
+			api:    map[string]string{"X-Org": ""},
+			object: objectPreserve(map[string]string{"Authorization": "Bearer t", "X-Org": "1"}),
+			link:   linkPreserve(depKey, map[string]string{"Authorization": "Bearer t", "X-Org": "1"}),
+			want:   map[string]string{"X-Org": "1"},
+		},
+		{
+			name:   "no headers from API stays null",
+			object: objectPreserve(map[string]string{"Authorization": "Bearer t"}),
+			link:   linkPreserve(depKey, map[string]string{"Authorization": "Bearer t"}),
+		},
+		{
+			name:   "read after import keeps blanks",
+			api:    map[string]string{"Authorization": ""},
+			object: &models.EnvironmentObjectPreserve{},
+			link:   &models.EnvironmentObjectPreserve{},
+			want:   map[string]string{"Authorization": ""},
+		},
+		{
+			name: "data source (no preserve) keeps blanks",
+			api:  map[string]string{"Authorization": ""},
+			want: map[string]string{"Authorization": ""},
+		},
+		{
+			name:   "link preserve under another key is not used",
+			api:    map[string]string{"Authorization": ""},
+			object: &models.EnvironmentObjectPreserve{},
+			link:   linkPreserve(models.LinkPreserveKey("DEPLOYMENT", "other"), map[string]string{"Authorization": "Bearer t"}),
+			want:   map[string]string{"Authorization": ""},
+		},
+	}
+	for _, tt := range tests {
+		t.Run("object/"+tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, readObject(t, tt.api, tt.object))
+		})
+		t.Run("link override/"+tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, readLinkOverride(t, tt.api, tt.link))
+		})
+	}
+}
+
 func TestUnit_EnvironmentObject_ReadFromResponse_MetricsExport_Datadog(t *testing.T) {
 	site := platform_v1.EnvironmentObjectMetricsExportDataDogSiteDatadoghqEu
 
