@@ -46,7 +46,7 @@ func BundleResourceSchemaAttributes() map[string]resourceSchema.Attribute {
 		"description": resourceSchema.StringAttribute{
 			MarkdownDescription: "The bundle's description. Up to 500 characters.",
 			Optional:            true,
-			Validators:          []validator.String{stringvalidator.LengthAtMost(500)},
+			Validators:          []validator.String{stringvalidator.LengthBetween(1, 500)},
 		},
 		"non_dag_bundle_type": resourceSchema.StringAttribute{
 			MarkdownDescription: "The kind of files the bundle contains, such as `dbt`. Only valid for non-Dag bundles.",

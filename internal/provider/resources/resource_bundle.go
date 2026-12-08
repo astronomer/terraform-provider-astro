@@ -183,7 +183,7 @@ func (r *bundleResource) Read(
 		return
 	}
 	statusCode, diagnostic := clients.NormalizeAPIResponseWithBody(ctx, getResp.HTTPResponse, getResp.Body, getResp.JSON200, "read bundle")
-	if statusCode == http.StatusNotFound {
+	if statusCode == http.StatusNotFound || (getResp.JSON200 != nil && getResp.JSON200.DeletionIsPending) {
 		resp.State.RemoveResource(ctx)
 		return
 	}
