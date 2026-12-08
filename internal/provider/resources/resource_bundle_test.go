@@ -43,6 +43,11 @@ func TestAcc_ResourceBundle(t *testing.T) {
 				Config:      astronomerprovider.ProviderConfig(t, astronomerprovider.HOSTED) + bundleNonDag("not-a-cuid", mountPath, "initial"),
 				ExpectError: testAccCuidValidatorError(),
 			},
+			// Empty non_dag_bundle_type — expect plan-time error
+			{
+				Config:      astronomerprovider.ProviderConfig(t, astronomerprovider.HOSTED) + bundleNonDagEmptyType(deploymentId, mountPath),
+				ExpectError: regexp.MustCompile(`non_dag_bundle_type`),
+			},
 			// Create
 			{
 				Config: astronomerprovider.ProviderConfig(t, astronomerprovider.HOSTED) + bundleNonDag(deploymentId, mountPath, "initial"),
@@ -167,6 +172,16 @@ resource "astro_bundle" "test" {
 	non_dag_mount_path  = "%v"
 	description         = "%v"
 }`, deploymentId, mountPath, description)
+}
+
+func bundleNonDagEmptyType(deploymentId, mountPath string) string {
+	return fmt.Sprintf(`
+resource "astro_bundle" "test" {
+	deployment_id       = "%v"
+	is_dag_bundle       = false
+	non_dag_bundle_type = ""
+	non_dag_mount_path  = "%v"
+}`, deploymentId, mountPath)
 }
 
 func testAccBundleImportStateIdFunc(resourceName string) resource.ImportStateIdFunc {

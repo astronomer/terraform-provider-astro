@@ -7,13 +7,16 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	rschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/stretchr/testify/assert"
@@ -390,4 +393,27 @@ func TestUnit_BundleResource_ImportState(t *testing.T) {
 			assert.True(t, importID(id).Diagnostics.HasError())
 		})
 	}
+}
+
+// An empty non_dag_bundle_type would be sent to the API, which omits it from the response,
+// producing an inconsistent-result error on apply. It must be rejected at validation time.
+func TestUnit_BundleSchema_NonDagBundleType_RejectsEmpty(t *testing.T) {
+	attr, ok := bundleTestSchema(t).Attributes["non_dag_bundle_type"].(rschema.StringAttribute)
+	require.True(t, ok)
+
+	validate := func(value string) diag.Diagnostics {
+		var resp validator.StringResponse
+		for _, v := range attr.Validators {
+			v.ValidateString(context.Background(), validator.StringRequest{
+				Path:        path.Root("non_dag_bundle_type"),
+				ConfigValue: types.StringValue(value),
+			}, &resp)
+		}
+		return resp.Diagnostics
+	}
+
+	assert.True(t, validate("").HasError(), "empty string should be rejected")
+	assert.False(t, validate("dbt").HasError())
+	assert.False(t, validate(strings.Repeat("a", 64)).HasError())
+	assert.True(t, validate(strings.Repeat("a", 65)).HasError())
 }

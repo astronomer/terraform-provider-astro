@@ -52,7 +52,7 @@ func BundleResourceSchemaAttributes() map[string]resourceSchema.Attribute {
 			MarkdownDescription: "The kind of files the bundle contains, such as `dbt`. Only valid for non-Dag bundles.",
 			Optional:            true,
 			PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
-			Validators:          []validator.String{stringvalidator.LengthAtMost(64)},
+			Validators:          []validator.String{stringvalidator.LengthBetween(1, 64)},
 		},
 		"non_dag_mount_path": resourceSchema.StringAttribute{
 			MarkdownDescription: "The absolute path where Astro mounts the bundle on the Airflow component pods, such as `/usr/local/airflow/dbt`. Required for, and only valid for, non-Dag bundles.",
