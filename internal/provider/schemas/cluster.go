@@ -64,10 +64,12 @@ func ClusterResourceSchemaAttributes(ctx context.Context) map[string]resourceSch
 			},
 		},
 		"pod_subnet_range": resourceSchema.StringAttribute{
-			MarkdownDescription: "Cluster pod subnet range - required for 'GCP' clusters. If changed, the cluster will be recreated.",
+			MarkdownDescription: "Cluster pod subnet range - required for 'GCP' clusters. If changed, the cluster will be recreated. Not configurable for 'AZURE' clusters, where it is computed: Astronomer sets it when it moves a cluster to Cilium.",
 			Optional:            true,
+			Computed:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.RequiresReplaceIfConfigured(),
+				stringplanmodifier.UseStateForUnknown(),
 			},
 		},
 		"service_peering_range": resourceSchema.StringAttribute{
@@ -78,10 +80,12 @@ func ClusterResourceSchemaAttributes(ctx context.Context) map[string]resourceSch
 			},
 		},
 		"service_subnet_range": resourceSchema.StringAttribute{
-			MarkdownDescription: "Cluster service subnet range - required for 'GCP' clusters. If changed, the cluster will be recreated.",
+			MarkdownDescription: "Cluster service subnet range - required for 'GCP' clusters. If changed, the cluster will be recreated. Not configurable for 'AZURE' clusters, where it is computed: Astronomer sets it when it moves a cluster to Cilium.",
 			Optional:            true,
+			Computed:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.RequiresReplaceIfConfigured(),
+				stringplanmodifier.UseStateForUnknown(),
 			},
 		},
 		"vpc_subnet_range": resourceSchema.StringAttribute{
