@@ -145,6 +145,7 @@ func (p *AstroProvider) Resources(ctx context.Context) []func() resource.Resourc
 		resources.NewAgentTokenResource,
 		resources.NewTeamResource,
 		resources.NewTeamMembershipResource,
+		resources.NewBundleResource,
 		resources.NewUserRolesResource,
 		resources.NewUserInviteResource,
 		resources.NewAlertResource,

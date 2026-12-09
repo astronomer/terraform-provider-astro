@@ -58,6 +58,17 @@ const (
 	USER       BasicSubjectProfileSubjectType = "USER"
 )
 
+// Defines values for BundleType.
+const (
+	BundleTypeDEPLOY BundleType = "DEPLOY"
+)
+
+// Defines values for BundleVersionAction.
+const (
+	BundleVersionActionDEPLOY   BundleVersionAction = "DEPLOY"
+	BundleVersionActionROLLBACK BundleVersionAction = "ROLLBACK"
+)
+
 // Defines values for ClusterCloudProvider.
 const (
 	ClusterCloudProviderAWS   ClusterCloudProvider = "AWS"
@@ -135,6 +146,11 @@ const (
 const (
 	CreateAzureClusterRequestTypeDEDICATED CreateAzureClusterRequestType = "DEDICATED"
 	CreateAzureClusterRequestTypeHYBRID    CreateAzureClusterRequestType = "HYBRID"
+)
+
+// Defines values for CreateBundleRequestType.
+const (
+	DEPLOY CreateBundleRequestType = "DEPLOY"
 )
 
 // Defines values for CreateCustomRoleRequestScopeType.
@@ -1224,6 +1240,114 @@ type BulkDeleteAllowedIpAddressRangesRequest struct {
 	AllowedIpAddressRangeIds []string `json:"allowedIpAddressRangeIds"`
 }
 
+// Bundle defines model for Bundle.
+type Bundle struct {
+	// CreatedAt The time when the bundle was created in UTC, formatted as `YYYY-MM-DDTHH:MM:SSZ`.
+	CreatedAt time.Time `json:"createdAt"`
+
+	// CurrentVersion The bundle version most recently reported as running on the Deployment.
+	CurrentVersion *string `json:"currentVersion,omitempty"`
+
+	// DagBundleIds The IDs of the Dag bundles that Astro serves the bundle alongside. Appears only for non-Dag bundles.
+	DagBundleIds *[]string `json:"dagBundleIds,omitempty"`
+
+	// DeletionIsPending Whether the bundle has been deleted but is still on the Deployment.
+	DeletionIsPending bool `json:"deletionIsPending"`
+
+	// Description The bundle's description.
+	Description *string `json:"description,omitempty"`
+
+	// DesiredVersion The bundle version the Deployment is configured to run.
+	DesiredVersion *string `json:"desiredVersion,omitempty"`
+
+	// Id The bundle's ID.
+	Id string `json:"id"`
+
+	// IsDagBundle Whether the bundle contains Dags. A non-Dag bundle contains other files, such as a dbt project.
+	IsDagBundle bool `json:"isDagBundle"`
+
+	// IsDefault Whether the bundle is the Deployment's default Dag bundle.
+	IsDefault bool `json:"isDefault"`
+
+	// LastDeployId The ID of the deploy that last changed the bundle. Appears only after the bundle's first deploy.
+	LastDeployId *string `json:"lastDeployId,omitempty"`
+
+	// Name The bundle's name. Appears only for Dag bundles.
+	Name *string `json:"name,omitempty"`
+
+	// NonDagBundleType The kind of files the bundle contains. Appears only for non-Dag bundles.
+	NonDagBundleType *string `json:"nonDagBundleType,omitempty"`
+
+	// NonDagMountPath The path where Astro mounts the bundle on the Airflow component pods. Appears only for non-Dag bundles.
+	NonDagMountPath *string `json:"nonDagMountPath,omitempty"`
+
+	// Type The bundle's type. DEPLOY for a bundle written by a deploy.
+	Type BundleType `json:"type"`
+
+	// UpdatedAt The time when the bundle was last updated in UTC, formatted as `YYYY-MM-DDTHH:MM:SSZ`.
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+// BundleType The bundle's type. DEPLOY for a bundle written by a deploy.
+type BundleType string
+
+// BundleVersion defines model for BundleVersion.
+type BundleVersion struct {
+	// Action The operation that moved the bundle to this version.
+	Action BundleVersionAction `json:"action"`
+
+	// CreatedAt The time when the bundle moved to this version in UTC, formatted as `YYYY-MM-DDTHH:MM:SSZ`.
+	CreatedAt time.Time `json:"createdAt"`
+
+	// CreatedById The ID of the subject that moved the bundle to this version.
+	CreatedById *string `json:"createdById,omitempty"`
+
+	// DeployId The ID of the deploy that moved the bundle to this version.
+	DeployId string `json:"deployId"`
+
+	// Description The description of the deploy that moved the bundle to this version.
+	Description *string `json:"description,omitempty"`
+
+	// PreviousVersion The version the bundle was on before this one. Appears only if the bundle had a version.
+	PreviousVersion *string `json:"previousVersion,omitempty"`
+
+	// Version The version the bundle moved to.
+	Version string `json:"version"`
+}
+
+// BundleVersionAction The operation that moved the bundle to this version.
+type BundleVersionAction string
+
+// BundleVersionsPaginated defines model for BundleVersionsPaginated.
+type BundleVersionsPaginated struct {
+	// Limit The maximum number of versions in one page.
+	Limit int `json:"limit"`
+
+	// Offset The offset of the current page of versions.
+	Offset int `json:"offset"`
+
+	// TotalCount The total number of versions.
+	TotalCount int `json:"totalCount"`
+
+	// Versions A list of versions in the current page, newest first.
+	Versions []BundleVersion `json:"versions"`
+}
+
+// BundlesPaginated defines model for BundlesPaginated.
+type BundlesPaginated struct {
+	// Bundles A list of bundles in the current page.
+	Bundles []Bundle `json:"bundles"`
+
+	// Limit The maximum number of bundles in one page.
+	Limit int `json:"limit"`
+
+	// Offset The offset of the current page of bundles.
+	Offset int `json:"offset"`
+
+	// TotalCount The total number of bundles.
+	TotalCount int `json:"totalCount"`
+}
+
 // Cluster defines model for Cluster.
 type Cluster struct {
 	// CloudProvider The name of the cluster's cloud provider.
@@ -1679,6 +1803,33 @@ type CreateAzureClusterRequestCloudProvider string
 
 // CreateAzureClusterRequestType The cluster's type.
 type CreateAzureClusterRequestType string
+
+// CreateBundleRequest defines model for CreateBundleRequest.
+type CreateBundleRequest struct {
+	// DagBundleIds The IDs of the Dag bundles that Astro serves the bundle alongside. Only valid for non-Dag bundles. Defaults to the Deployment's default Dag bundle.
+	DagBundleIds *[]string `json:"dagBundleIds,omitempty"`
+
+	// Description The bundle's description.
+	Description *string `json:"description,omitempty"`
+
+	// IsDagBundle Whether to create a Dag bundle, which requires `name`, or a non-Dag bundle, which requires `nonDagMountPath`.
+	IsDagBundle *bool `json:"isDagBundle,omitempty"`
+
+	// Name The bundle's name. Required for, and only valid for, Dag bundles. Lowercase letters, numbers, dashes, and underscores; may not be `main`.
+	Name *string `json:"name,omitempty"`
+
+	// NonDagBundleType The kind of files the bundle contains. Only valid for non-Dag bundles.
+	NonDagBundleType *string `json:"nonDagBundleType,omitempty"`
+
+	// NonDagMountPath The absolute path where Astro mounts the bundle on the Airflow component pods. Required for, and only valid for, non-Dag bundles.
+	NonDagMountPath *string `json:"nonDagMountPath,omitempty"`
+
+	// Type The bundle's type. DEPLOY for a bundle written by a deploy.
+	Type CreateBundleRequestType `json:"type"`
+}
+
+// CreateBundleRequestType The bundle's type. DEPLOY for a bundle written by a deploy.
+type CreateBundleRequestType string
 
 // CreateClusterRequest defines model for CreateClusterRequest.
 type CreateClusterRequest struct {
@@ -2421,6 +2572,9 @@ type Deployment struct {
 	// Id The Deployment's ID.
 	Id string `json:"id"`
 
+	// ImageDigest The linux/amd64 digest of the Deployment's current image. Absent when Astro has no digest for the image.
+	ImageDigest *string `json:"imageDigest,omitempty"`
+
 	// ImageRepository The URL of the Deployment's image repository.
 	ImageRepository string `json:"imageRepository"`
 
@@ -2576,13 +2730,13 @@ type DeploymentEnvironmentVariableRequest struct {
 // DeploymentHibernationOverride defines model for DeploymentHibernationOverride.
 type DeploymentHibernationOverride struct {
 	// IsActive Whether the override is currently active or not
-	IsActive *bool `json:"isActive,omitempty"`
+	IsActive *bool `json:"isActive"`
 
 	// IsHibernating Whether to go into hibernation or not via the override rule
-	IsHibernating *bool `json:"isHibernating,omitempty"`
+	IsHibernating *bool `json:"isHibernating"`
 
 	// OverrideUntil Timestamp till the override on the hibernation schedule is in effect
-	OverrideUntil *time.Time `json:"overrideUntil,omitempty"`
+	OverrideUntil *time.Time `json:"overrideUntil"`
 }
 
 // DeploymentHibernationOverrideRequest defines model for DeploymentHibernationOverrideRequest.
@@ -3357,6 +3511,15 @@ type RolesPaginated struct {
 	TotalCount int `json:"totalCount"`
 }
 
+// RollbackBundleRequest defines model for RollbackBundleRequest.
+type RollbackBundleRequest struct {
+	// Description The description of the rollback.
+	Description *string `json:"description,omitempty"`
+
+	// Version The earlier version of the bundle to roll back to.
+	Version string `json:"version"`
+}
+
 // RuntimeRelease defines model for RuntimeRelease.
 type RuntimeRelease struct {
 	// AirflowDatabaseMigration Whether the release requires an Airflow database migration.
@@ -3623,6 +3786,15 @@ type UpdateApiTokenRequest struct {
 type UpdateApiTokenRolesRequest struct {
 	// Roles The roles of the API token, including Dag roles.
 	Roles []ApiTokenRole `json:"roles"`
+}
+
+// UpdateBundleRequest defines model for UpdateBundleRequest.
+type UpdateBundleRequest struct {
+	// DagBundleIds The IDs of the Dag bundles that Astro serves the bundle alongside, replacing the current set. Only valid for non-Dag bundles.
+	DagBundleIds *[]string `json:"dagBundleIds,omitempty"`
+
+	// Description The bundle's description.
+	Description *string `json:"description,omitempty"`
 }
 
 // UpdateClusterRequest defines model for UpdateClusterRequest.
@@ -4672,6 +4844,27 @@ type ListAgentsParamsStatuses string
 // ListAgentsParamsCapabilities defines parameters for ListAgents.
 type ListAgentsParamsCapabilities string
 
+// ListBundlesParams defines parameters for ListBundles.
+type ListBundlesParams struct {
+	// IsDagBundle If true, list only Dag bundles. If false, list only non-Dag bundles.
+	IsDagBundle *bool `form:"isDagBundle,omitempty" json:"isDagBundle,omitempty"`
+
+	// Offset The number of results to skip before returning values.
+	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
+
+	// Limit The maximum number of results to return.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ListBundleVersionsParams defines parameters for ListBundleVersions.
+type ListBundleVersionsParams struct {
+	// Offset The number of results to skip before returning values.
+	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
+
+	// Limit The maximum number of results to return.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
 // GetDeploymentLogsParams defines parameters for GetDeploymentLogs.
 type GetDeploymentLogsParams struct {
 	// Sources Log sources to retrieve.
@@ -4947,6 +5140,15 @@ type CreateAgentTokenJSONRequestBody = CreateAgentTokenRequest
 
 // AgentActionJSONRequestBody defines body for AgentAction for application/json ContentType.
 type AgentActionJSONRequestBody = AgentActionBody
+
+// CreateBundleJSONRequestBody defines body for CreateBundle for application/json ContentType.
+type CreateBundleJSONRequestBody = CreateBundleRequest
+
+// UpdateBundleJSONRequestBody defines body for UpdateBundle for application/json ContentType.
+type UpdateBundleJSONRequestBody = UpdateBundleRequest
+
+// RollbackBundleJSONRequestBody defines body for RollbackBundle for application/json ContentType.
+type RollbackBundleJSONRequestBody = RollbackBundleRequest
 
 // UpdateDeploymentHibernationOverrideJSONRequestBody defines body for UpdateDeploymentHibernationOverride for application/json ContentType.
 type UpdateDeploymentHibernationOverrideJSONRequestBody = OverrideDeploymentHibernationBody
@@ -5858,6 +6060,33 @@ type ClientInterface interface {
 
 	AgentAction(ctx context.Context, organizationId string, deploymentId string, agentId string, body AgentActionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListBundles request
+	ListBundles(ctx context.Context, organizationId string, deploymentId string, params *ListBundlesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateBundleWithBody request with any body
+	CreateBundleWithBody(ctx context.Context, organizationId string, deploymentId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CreateBundle(ctx context.Context, organizationId string, deploymentId string, body CreateBundleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteBundle request
+	DeleteBundle(ctx context.Context, organizationId string, deploymentId string, bundleId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetBundle request
+	GetBundle(ctx context.Context, organizationId string, deploymentId string, bundleId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateBundleWithBody request with any body
+	UpdateBundleWithBody(ctx context.Context, organizationId string, deploymentId string, bundleId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	UpdateBundle(ctx context.Context, organizationId string, deploymentId string, bundleId string, body UpdateBundleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RollbackBundleWithBody request with any body
+	RollbackBundleWithBody(ctx context.Context, organizationId string, deploymentId string, bundleId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	RollbackBundle(ctx context.Context, organizationId string, deploymentId string, bundleId string, body RollbackBundleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListBundleVersions request
+	ListBundleVersions(ctx context.Context, organizationId string, deploymentId string, bundleId string, params *ListBundleVersionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// DeleteDeploymentHibernationOverride request
 	DeleteDeploymentHibernationOverride(ctx context.Context, organizationId string, deploymentId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -6444,6 +6673,126 @@ func (c *Client) AgentActionWithBody(ctx context.Context, organizationId string,
 
 func (c *Client) AgentAction(ctx context.Context, organizationId string, deploymentId string, agentId string, body AgentActionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAgentActionRequest(c.Server, organizationId, deploymentId, agentId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListBundles(ctx context.Context, organizationId string, deploymentId string, params *ListBundlesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListBundlesRequest(c.Server, organizationId, deploymentId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateBundleWithBody(ctx context.Context, organizationId string, deploymentId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateBundleRequestWithBody(c.Server, organizationId, deploymentId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateBundle(ctx context.Context, organizationId string, deploymentId string, body CreateBundleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateBundleRequest(c.Server, organizationId, deploymentId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DeleteBundle(ctx context.Context, organizationId string, deploymentId string, bundleId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteBundleRequest(c.Server, organizationId, deploymentId, bundleId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetBundle(ctx context.Context, organizationId string, deploymentId string, bundleId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetBundleRequest(c.Server, organizationId, deploymentId, bundleId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateBundleWithBody(ctx context.Context, organizationId string, deploymentId string, bundleId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateBundleRequestWithBody(c.Server, organizationId, deploymentId, bundleId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateBundle(ctx context.Context, organizationId string, deploymentId string, bundleId string, body UpdateBundleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateBundleRequest(c.Server, organizationId, deploymentId, bundleId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) RollbackBundleWithBody(ctx context.Context, organizationId string, deploymentId string, bundleId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRollbackBundleRequestWithBody(c.Server, organizationId, deploymentId, bundleId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) RollbackBundle(ctx context.Context, organizationId string, deploymentId string, bundleId string, body RollbackBundleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRollbackBundleRequest(c.Server, organizationId, deploymentId, bundleId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListBundleVersions(ctx context.Context, organizationId string, deploymentId string, bundleId string, params *ListBundleVersionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListBundleVersionsRequest(c.Server, organizationId, deploymentId, bundleId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -8849,6 +9198,459 @@ func NewAgentActionRequestWithBody(server string, organizationId string, deploym
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListBundlesRequest generates requests for ListBundles
+func NewListBundlesRequest(server string, organizationId string, deploymentId string, params *ListBundlesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "organizationId", runtime.ParamLocationPath, organizationId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "deploymentId", runtime.ParamLocationPath, deploymentId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/organizations/%s/deployments/%s/bundles", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.IsDagBundle != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "isDagBundle", runtime.ParamLocationQuery, *params.IsDagBundle); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Offset != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "offset", runtime.ParamLocationQuery, *params.Offset); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateBundleRequest calls the generic CreateBundle builder with application/json body
+func NewCreateBundleRequest(server string, organizationId string, deploymentId string, body CreateBundleJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateBundleRequestWithBody(server, organizationId, deploymentId, "application/json", bodyReader)
+}
+
+// NewCreateBundleRequestWithBody generates requests for CreateBundle with any type of body
+func NewCreateBundleRequestWithBody(server string, organizationId string, deploymentId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "organizationId", runtime.ParamLocationPath, organizationId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "deploymentId", runtime.ParamLocationPath, deploymentId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/organizations/%s/deployments/%s/bundles", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteBundleRequest generates requests for DeleteBundle
+func NewDeleteBundleRequest(server string, organizationId string, deploymentId string, bundleId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "organizationId", runtime.ParamLocationPath, organizationId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "deploymentId", runtime.ParamLocationPath, deploymentId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "bundleId", runtime.ParamLocationPath, bundleId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/organizations/%s/deployments/%s/bundles/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetBundleRequest generates requests for GetBundle
+func NewGetBundleRequest(server string, organizationId string, deploymentId string, bundleId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "organizationId", runtime.ParamLocationPath, organizationId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "deploymentId", runtime.ParamLocationPath, deploymentId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "bundleId", runtime.ParamLocationPath, bundleId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/organizations/%s/deployments/%s/bundles/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateBundleRequest calls the generic UpdateBundle builder with application/json body
+func NewUpdateBundleRequest(server string, organizationId string, deploymentId string, bundleId string, body UpdateBundleJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateBundleRequestWithBody(server, organizationId, deploymentId, bundleId, "application/json", bodyReader)
+}
+
+// NewUpdateBundleRequestWithBody generates requests for UpdateBundle with any type of body
+func NewUpdateBundleRequestWithBody(server string, organizationId string, deploymentId string, bundleId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "organizationId", runtime.ParamLocationPath, organizationId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "deploymentId", runtime.ParamLocationPath, deploymentId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "bundleId", runtime.ParamLocationPath, bundleId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/organizations/%s/deployments/%s/bundles/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewRollbackBundleRequest calls the generic RollbackBundle builder with application/json body
+func NewRollbackBundleRequest(server string, organizationId string, deploymentId string, bundleId string, body RollbackBundleJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRollbackBundleRequestWithBody(server, organizationId, deploymentId, bundleId, "application/json", bodyReader)
+}
+
+// NewRollbackBundleRequestWithBody generates requests for RollbackBundle with any type of body
+func NewRollbackBundleRequestWithBody(server string, organizationId string, deploymentId string, bundleId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "organizationId", runtime.ParamLocationPath, organizationId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "deploymentId", runtime.ParamLocationPath, deploymentId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "bundleId", runtime.ParamLocationPath, bundleId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/organizations/%s/deployments/%s/bundles/%s/rollback", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListBundleVersionsRequest generates requests for ListBundleVersions
+func NewListBundleVersionsRequest(server string, organizationId string, deploymentId string, bundleId string, params *ListBundleVersionsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "organizationId", runtime.ParamLocationPath, organizationId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "deploymentId", runtime.ParamLocationPath, deploymentId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "bundleId", runtime.ParamLocationPath, bundleId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/organizations/%s/deployments/%s/bundles/%s/versions", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Offset != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "offset", runtime.ParamLocationQuery, *params.Offset); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -11870,6 +12672,33 @@ type ClientWithResponsesInterface interface {
 
 	AgentActionWithResponse(ctx context.Context, organizationId string, deploymentId string, agentId string, body AgentActionJSONRequestBody, reqEditors ...RequestEditorFn) (*AgentActionResponse, error)
 
+	// ListBundlesWithResponse request
+	ListBundlesWithResponse(ctx context.Context, organizationId string, deploymentId string, params *ListBundlesParams, reqEditors ...RequestEditorFn) (*ListBundlesResponse, error)
+
+	// CreateBundleWithBodyWithResponse request with any body
+	CreateBundleWithBodyWithResponse(ctx context.Context, organizationId string, deploymentId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateBundleResponse, error)
+
+	CreateBundleWithResponse(ctx context.Context, organizationId string, deploymentId string, body CreateBundleJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateBundleResponse, error)
+
+	// DeleteBundleWithResponse request
+	DeleteBundleWithResponse(ctx context.Context, organizationId string, deploymentId string, bundleId string, reqEditors ...RequestEditorFn) (*DeleteBundleResponse, error)
+
+	// GetBundleWithResponse request
+	GetBundleWithResponse(ctx context.Context, organizationId string, deploymentId string, bundleId string, reqEditors ...RequestEditorFn) (*GetBundleResponse, error)
+
+	// UpdateBundleWithBodyWithResponse request with any body
+	UpdateBundleWithBodyWithResponse(ctx context.Context, organizationId string, deploymentId string, bundleId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateBundleResponse, error)
+
+	UpdateBundleWithResponse(ctx context.Context, organizationId string, deploymentId string, bundleId string, body UpdateBundleJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateBundleResponse, error)
+
+	// RollbackBundleWithBodyWithResponse request with any body
+	RollbackBundleWithBodyWithResponse(ctx context.Context, organizationId string, deploymentId string, bundleId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RollbackBundleResponse, error)
+
+	RollbackBundleWithResponse(ctx context.Context, organizationId string, deploymentId string, bundleId string, body RollbackBundleJSONRequestBody, reqEditors ...RequestEditorFn) (*RollbackBundleResponse, error)
+
+	// ListBundleVersionsWithResponse request
+	ListBundleVersionsWithResponse(ctx context.Context, organizationId string, deploymentId string, bundleId string, params *ListBundleVersionsParams, reqEditors ...RequestEditorFn) (*ListBundleVersionsResponse, error)
+
 	// DeleteDeploymentHibernationOverrideWithResponse request
 	DeleteDeploymentHibernationOverrideWithResponse(ctx context.Context, organizationId string, deploymentId string, reqEditors ...RequestEditorFn) (*DeleteDeploymentHibernationOverrideResponse, error)
 
@@ -12712,6 +13541,194 @@ func (r AgentActionResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r AgentActionResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ListBundlesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *BundlesPaginated
+	JSON400      *Error
+	JSON401      *Error
+	JSON403      *Error
+	JSON404      *Error
+	JSON500      *Error
+}
+
+// Status returns HTTPResponse.Status
+func (r ListBundlesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListBundlesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type CreateBundleResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *Bundle
+	JSON400      *Error
+	JSON401      *Error
+	JSON403      *Error
+	JSON404      *Error
+	JSON500      *Error
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateBundleResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateBundleResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type DeleteBundleResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON400      *Error
+	JSON401      *Error
+	JSON403      *Error
+	JSON404      *Error
+	JSON500      *Error
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteBundleResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteBundleResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type GetBundleResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *Bundle
+	JSON400      *Error
+	JSON401      *Error
+	JSON403      *Error
+	JSON404      *Error
+	JSON500      *Error
+}
+
+// Status returns HTTPResponse.Status
+func (r GetBundleResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetBundleResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type UpdateBundleResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *Bundle
+	JSON400      *Error
+	JSON401      *Error
+	JSON403      *Error
+	JSON404      *Error
+	JSON500      *Error
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateBundleResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateBundleResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type RollbackBundleResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *Bundle
+	JSON400      *Error
+	JSON401      *Error
+	JSON403      *Error
+	JSON404      *Error
+	JSON500      *Error
+}
+
+// Status returns HTTPResponse.Status
+func (r RollbackBundleResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RollbackBundleResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ListBundleVersionsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *BundleVersionsPaginated
+	JSON400      *Error
+	JSON401      *Error
+	JSON403      *Error
+	JSON404      *Error
+	JSON500      *Error
+}
+
+// Status returns HTTPResponse.Status
+func (r ListBundleVersionsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListBundleVersionsResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -14177,6 +15194,93 @@ func (c *ClientWithResponses) AgentActionWithResponse(ctx context.Context, organ
 		return nil, err
 	}
 	return ParseAgentActionResponse(rsp)
+}
+
+// ListBundlesWithResponse request returning *ListBundlesResponse
+func (c *ClientWithResponses) ListBundlesWithResponse(ctx context.Context, organizationId string, deploymentId string, params *ListBundlesParams, reqEditors ...RequestEditorFn) (*ListBundlesResponse, error) {
+	rsp, err := c.ListBundles(ctx, organizationId, deploymentId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListBundlesResponse(rsp)
+}
+
+// CreateBundleWithBodyWithResponse request with arbitrary body returning *CreateBundleResponse
+func (c *ClientWithResponses) CreateBundleWithBodyWithResponse(ctx context.Context, organizationId string, deploymentId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateBundleResponse, error) {
+	rsp, err := c.CreateBundleWithBody(ctx, organizationId, deploymentId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateBundleResponse(rsp)
+}
+
+func (c *ClientWithResponses) CreateBundleWithResponse(ctx context.Context, organizationId string, deploymentId string, body CreateBundleJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateBundleResponse, error) {
+	rsp, err := c.CreateBundle(ctx, organizationId, deploymentId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateBundleResponse(rsp)
+}
+
+// DeleteBundleWithResponse request returning *DeleteBundleResponse
+func (c *ClientWithResponses) DeleteBundleWithResponse(ctx context.Context, organizationId string, deploymentId string, bundleId string, reqEditors ...RequestEditorFn) (*DeleteBundleResponse, error) {
+	rsp, err := c.DeleteBundle(ctx, organizationId, deploymentId, bundleId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteBundleResponse(rsp)
+}
+
+// GetBundleWithResponse request returning *GetBundleResponse
+func (c *ClientWithResponses) GetBundleWithResponse(ctx context.Context, organizationId string, deploymentId string, bundleId string, reqEditors ...RequestEditorFn) (*GetBundleResponse, error) {
+	rsp, err := c.GetBundle(ctx, organizationId, deploymentId, bundleId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetBundleResponse(rsp)
+}
+
+// UpdateBundleWithBodyWithResponse request with arbitrary body returning *UpdateBundleResponse
+func (c *ClientWithResponses) UpdateBundleWithBodyWithResponse(ctx context.Context, organizationId string, deploymentId string, bundleId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateBundleResponse, error) {
+	rsp, err := c.UpdateBundleWithBody(ctx, organizationId, deploymentId, bundleId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateBundleResponse(rsp)
+}
+
+func (c *ClientWithResponses) UpdateBundleWithResponse(ctx context.Context, organizationId string, deploymentId string, bundleId string, body UpdateBundleJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateBundleResponse, error) {
+	rsp, err := c.UpdateBundle(ctx, organizationId, deploymentId, bundleId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateBundleResponse(rsp)
+}
+
+// RollbackBundleWithBodyWithResponse request with arbitrary body returning *RollbackBundleResponse
+func (c *ClientWithResponses) RollbackBundleWithBodyWithResponse(ctx context.Context, organizationId string, deploymentId string, bundleId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RollbackBundleResponse, error) {
+	rsp, err := c.RollbackBundleWithBody(ctx, organizationId, deploymentId, bundleId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRollbackBundleResponse(rsp)
+}
+
+func (c *ClientWithResponses) RollbackBundleWithResponse(ctx context.Context, organizationId string, deploymentId string, bundleId string, body RollbackBundleJSONRequestBody, reqEditors ...RequestEditorFn) (*RollbackBundleResponse, error) {
+	rsp, err := c.RollbackBundle(ctx, organizationId, deploymentId, bundleId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRollbackBundleResponse(rsp)
+}
+
+// ListBundleVersionsWithResponse request returning *ListBundleVersionsResponse
+func (c *ClientWithResponses) ListBundleVersionsWithResponse(ctx context.Context, organizationId string, deploymentId string, bundleId string, params *ListBundleVersionsParams, reqEditors ...RequestEditorFn) (*ListBundleVersionsResponse, error) {
+	rsp, err := c.ListBundleVersions(ctx, organizationId, deploymentId, bundleId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListBundleVersionsResponse(rsp)
 }
 
 // DeleteDeploymentHibernationOverrideWithResponse request returning *DeleteDeploymentHibernationOverrideResponse
@@ -16156,6 +17260,426 @@ func ParseAgentActionResponse(rsp *http.Response) (*AgentActionResponse, error) 
 			return nil, err
 		}
 		response.JSON5XX = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListBundlesResponse parses an HTTP response from a ListBundlesWithResponse call
+func ParseListBundlesResponse(rsp *http.Response) (*ListBundlesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListBundlesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest BundlesPaginated
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateBundleResponse parses an HTTP response from a CreateBundleWithResponse call
+func ParseCreateBundleResponse(rsp *http.Response) (*CreateBundleResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateBundleResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Bundle
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteBundleResponse parses an HTTP response from a DeleteBundleWithResponse call
+func ParseDeleteBundleResponse(rsp *http.Response) (*DeleteBundleResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteBundleResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetBundleResponse parses an HTTP response from a GetBundleWithResponse call
+func ParseGetBundleResponse(rsp *http.Response) (*GetBundleResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetBundleResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Bundle
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateBundleResponse parses an HTTP response from a UpdateBundleWithResponse call
+func ParseUpdateBundleResponse(rsp *http.Response) (*UpdateBundleResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateBundleResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Bundle
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRollbackBundleResponse parses an HTTP response from a RollbackBundleWithResponse call
+func ParseRollbackBundleResponse(rsp *http.Response) (*RollbackBundleResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RollbackBundleResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Bundle
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListBundleVersionsResponse parses an HTTP response from a ListBundleVersionsWithResponse call
+func ParseListBundleVersionsResponse(rsp *http.Response) (*ListBundleVersionsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListBundleVersionsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest BundleVersionsPaginated
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
 
 	}
 
