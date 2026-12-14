@@ -31,5 +31,11 @@ func ProviderSchemaAttributes() map[string]schema.Attribute {
 					"must be a valid Astronomer API host such as `https://api.astronomer.io`"),
 			},
 		},
+		"enable_beta_resources": schema.BoolAttribute{
+			Optional: true,
+			MarkdownDescription: "Set to `true` to use beta resources, such as `astro_routine`. Beta resources manage " +
+				"Astro features that are still taking shape. Their schema and behavior can change, or they can be " +
+				"removed, in any release, including a minor or patch release. Default is `false`.",
+		},
 	}
 }

@@ -25,14 +25,16 @@ func TestUnit_Provider(t *testing.T) {
 			Config: tfsdk.Config{
 				Raw: tftypes.NewValue(tftypes.Object{
 					AttributeTypes: map[string]tftypes.Type{
-						"token":           tftypes.String,
-						"organization_id": tftypes.String,
-						"host":            tftypes.String,
+						"token":                 tftypes.String,
+						"organization_id":       tftypes.String,
+						"host":                  tftypes.String,
+						"enable_beta_resources": tftypes.Bool,
 					},
 				}, map[string]tftypes.Value{
-					"organization_id": tftypes.NewValue(tftypes.String, cuid.New()),
-					"host":            tftypes.NewValue(tftypes.String, "https://api.astronomer.io"),
-					"token":           tftypes.NewValue(tftypes.String, ""),
+					"organization_id":       tftypes.NewValue(tftypes.String, cuid.New()),
+					"host":                  tftypes.NewValue(tftypes.String, "https://api.astronomer.io"),
+					"token":                 tftypes.NewValue(tftypes.String, ""),
+					"enable_beta_resources": tftypes.NewValue(tftypes.Bool, nil),
 				}),
 				Schema: astronomerprovider.ProviderSchema(),
 			},
