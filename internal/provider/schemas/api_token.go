@@ -123,7 +123,7 @@ func ApiTokenResourceSchemaAttributes() map[string]resourceSchema.Attribute {
 			},
 		},
 		"kind": resourceSchema.StringAttribute{
-			MarkdownDescription: "API Token kind - 'STANDARD' (default) or 'DIRECT_ACCESS'. 'DIRECT_ACCESS' tokens embed their Airflow permissions in the token itself, so they can call the Airflow API directly without going through the Astro IP access list. The kind cannot be changed after creation - if changing this value, the API Token will be recreated with the new kind",
+			MarkdownDescription: "API Token kind - 'STANDARD' (default) or 'DIRECT_ACCESS'. 'DIRECT_ACCESS' tokens embed their Airflow permissions in the token itself, so they can call the Airflow API directly without going through the Astro control plane. The organization's IP access list applies to these requests only for deployments on dedicated clusters. On standard clusters, a 'DIRECT_ACCESS' token works from any network. The kind cannot be changed after creation - if changing this value, the API Token will be recreated with the new kind",
 			Optional:            true,
 			Computed:            true,
 			Validators: []validator.String{

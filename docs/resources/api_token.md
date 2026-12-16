@@ -135,7 +135,7 @@ resource "astro_api_token" "deployment_token_with_tag_role" {
 
 resource "astro_api_token" "direct_access_workspace_token" {
   name        = "direct access workspace api token"
-  description = "a token that can call the Airflow API directly, bypassing the Astro IP access list"
+  description = "a token that can call the Airflow API directly, without going through the Astro control plane"
   type        = "WORKSPACE"
   kind        = "DIRECT_ACCESS"
   # A DIRECT_ACCESS token embeds its Airflow permissions in the token value, so it must have exactly
@@ -178,7 +178,7 @@ resource "astro_api_token" "imported_api_token" {
 
 - `description` (String) API Token description
 - `expiry_period_in_days` (Number) API Token expiry period in days
-- `kind` (String) API Token kind - 'STANDARD' (default) or 'DIRECT_ACCESS'. 'DIRECT_ACCESS' tokens embed their Airflow permissions in the token itself, so they can call the Airflow API directly without going through the Astro IP access list. The kind cannot be changed after creation - if changing this value, the API Token will be recreated with the new kind
+- `kind` (String) API Token kind - 'STANDARD' (default) or 'DIRECT_ACCESS'. 'DIRECT_ACCESS' tokens embed their Airflow permissions in the token itself, so they can call the Airflow API directly without going through the Astro control plane. The organization's IP access list applies to these requests only for deployments on dedicated clusters. On standard clusters, a 'DIRECT_ACCESS' token works from any network. The kind cannot be changed after creation - if changing this value, the API Token will be recreated with the new kind
 
 ### Read-Only
 
