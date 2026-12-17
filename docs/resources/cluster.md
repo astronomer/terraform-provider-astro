@@ -148,10 +148,10 @@ resource "astro_cluster" "imported_cluster" {
 - `is_dr_enabled` (Boolean) Whether Disaster Recovery is enabled on the cluster. Supported for `AWS`, `GCP`, and `AZURE` clusters. For `AWS` and `GCP`, DR can only be enabled at cluster creation time; enabling DR on an existing `AWS` or `GCP` cluster requires the admin API. For `AZURE`, DR can be enabled or disabled on an existing cluster via this resource. Can be set to `false` to disable DR on an existing cluster for any provider.
 - `is_failed_over` (Boolean) Whether the cluster is currently failed over to the DR region. Set to `true` to trigger failover; set to `false` to fail back.
 - `is_private_network_egress_enabled` (Boolean) Whether Private Network Egress mode is enabled, which disables public Internet connectivity from the cluster's Deployments and metrics exports. For `AWS` clusters only.
-- `pod_subnet_range` (String) Cluster pod subnet range - required for 'GCP' clusters. If changed, the cluster will be recreated.
+- `pod_subnet_range` (String) Cluster pod subnet range - required for 'GCP' clusters. If changed, the cluster will be recreated. Not configurable for 'AZURE' clusters, where it is computed: Astronomer sets it when it moves a cluster to Cilium.
 - `secondary_vpc_cidr` (String) Secondary CIDR for pod networking (AWS only, /16 to /20). Cannot be changed once set.
 - `service_peering_range` (String) Cluster service peering range - required for 'GCP' clusters. If changed, the cluster will be recreated.
-- `service_subnet_range` (String) Cluster service subnet range - required for 'GCP' clusters. If changed, the cluster will be recreated.
+- `service_subnet_range` (String) Cluster service subnet range - required for 'GCP' clusters. If changed, the cluster will be recreated. Not configurable for 'AZURE' clusters, where it is computed: Astronomer sets it when it moves a cluster to Cilium.
 - `timeouts` (Attributes) (see [below for nested schema](#nestedatt--timeouts))
 
 ### Read-Only

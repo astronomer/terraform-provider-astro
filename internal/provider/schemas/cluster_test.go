@@ -18,6 +18,19 @@ func TestClusterResourceSchemaAttributes_IsPrivateNetworkEgressEnabledIsOptional
 	assert.True(t, egress.IsComputed(), "is_private_network_egress_enabled should be Computed so omitting it does not conflict with the API value")
 }
 
+// Azure configs can't set these, but the API reports them once a cluster moves to Cilium. Without
+// Computed, every plan after that would try to null them.
+func TestClusterResourceSchemaAttributes_PrimarySubnetRangesAreOptionalAndComputed(t *testing.T) {
+	attributes := ClusterResourceSchemaAttributes(context.Background())
+
+	for _, name := range []string{"pod_subnet_range", "service_subnet_range"} {
+		attr, ok := attributes[name]
+		assert.True(t, ok, "%s should exist in the cluster resource schema", name)
+		assert.True(t, attr.IsOptional(), "%s should be Optional", name)
+		assert.True(t, attr.IsComputed(), "%s should be Computed so an API-assigned value does not plan a diff", name)
+	}
+}
+
 func TestClusterDataSourceSchemaAttributes_IsPrivateNetworkEgressEnabledIsComputed(t *testing.T) {
 	attributes := ClusterDataSourceSchemaAttributes()
 
