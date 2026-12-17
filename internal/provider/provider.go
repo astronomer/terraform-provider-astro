@@ -8,6 +8,7 @@ import (
 	"github.com/astronomer/terraform-provider-astro/internal/clients/labs"
 	"github.com/astronomer/terraform-provider-astro/internal/clients/platform"
 	platform_v1 "github.com/astronomer/terraform-provider-astro/internal/clients/platform_v1"
+	"github.com/astronomer/terraform-provider-astro/internal/clients/routines"
 	"github.com/astronomer/terraform-provider-astro/internal/provider/datasources"
 	"github.com/astronomer/terraform-provider-astro/internal/provider/models"
 	"github.com/astronomer/terraform-provider-astro/internal/provider/resources"
@@ -121,12 +122,21 @@ func (p *AstroProvider) Configure(
 		return
 	}
 
+	routinesClient, err := routines.NewRoutinesClient(data.Host.ValueString(), data.Token.ValueString(), p.version)
+	if err != nil {
+		tflog.Error(ctx, "failed to create routines client", map[string]any{"error": err})
+		resp.Diagnostics.AddError("Failed to create routines client", "failed to create Routines API client")
+		return
+	}
+
 	apiClientsModel := models.ApiClientsModel{
-		OrganizationId:   data.OrganizationId.ValueString(),
-		PlatformClient:   platformClient,
-		PlatformV1Client: platformV1Client,
-		IamClient:        iamClient,
-		LabsClient:       labsClient,
+		OrganizationId:       data.OrganizationId.ValueString(),
+		PlatformClient:       platformClient,
+		PlatformV1Client:     platformV1Client,
+		IamClient:            iamClient,
+		LabsClient:           labsClient,
+		RoutinesClient:       routinesClient,
+		BetaResourcesEnabled: data.EnableBetaResources.ValueBool(),
 	}
 
 	// Example client configuration for data sources and resources
@@ -156,6 +166,7 @@ func (p *AstroProvider) Resources(ctx context.Context) []func() resource.Resourc
 		resources.NewEnvironmentObjectResource,
 		resources.NewAllowedIpAddressRangesResource,
 		resources.NewAiSpendingCapsResource,
+		resources.NewRoutineResource,
 	}
 }
 
