@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	datasourceSchema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	resourceSchema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
@@ -259,6 +260,12 @@ func DeploymentResourceSchemaAttributes() map[string]resourceSchema.Attribute {
 		"is_development_mode": resourceSchema.BoolAttribute{
 			MarkdownDescription: "Deployment development mode - required for 'STANDARD' and 'DEDICATED' deployments",
 			Optional:            true,
+		},
+		"is_delete_protected": resourceSchema.BoolAttribute{
+			MarkdownDescription: "Whether the Deployment is protected from deletion. While `true`, Astro refuses to delete the Deployment, `terraform destroy` included: set it to `false` and apply before you delete the Deployment. Not allowed for 'HYBRID' deployments. Defaults to `false`.",
+			Optional:            true,
+			Computed:            true,
+			Default:             booldefault.StaticBool(false),
 		},
 		"resource_quota_cpu": resourceSchema.StringAttribute{
 			MarkdownDescription: "Deployment resource quota CPU - required for 'STANDARD' and 'DEDICATED' deployments",
@@ -505,6 +512,10 @@ func DeploymentDataSourceSchemaAttributes() map[string]datasourceSchema.Attribut
 		},
 		"is_development_mode": datasourceSchema.BoolAttribute{
 			MarkdownDescription: "Whether Deployment is in development mode",
+			Computed:            true,
+		},
+		"is_delete_protected": datasourceSchema.BoolAttribute{
+			MarkdownDescription: "Whether Deployment is protected from deletion",
 			Computed:            true,
 		},
 		"workload_identity": datasourceSchema.StringAttribute{

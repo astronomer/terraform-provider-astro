@@ -75,6 +75,7 @@ Read-Only:
 - `image_version` (String) Deployment image version
 - `is_cicd_enforced` (Boolean) Whether the Deployment enforces CI/CD deploys
 - `is_dag_deploy_enabled` (Boolean) Whether DAG deploy is enabled
+- `is_delete_protected` (Boolean) Whether Deployment is protected from deletion
 - `is_development_mode` (Boolean) Whether Deployment is in development mode
 - `is_high_availability` (Boolean) Whether Deployment has high availability
 - `name` (String) Deployment name

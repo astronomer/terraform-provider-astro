@@ -69,6 +69,7 @@ type DeploymentResource struct {
 	DefaultTaskPodMemory types.String `tfsdk:"default_task_pod_memory"`
 	SchedulerSize        types.String `tfsdk:"scheduler_size"`
 	IsDevelopmentMode    types.Bool   `tfsdk:"is_development_mode"`
+	IsDeleteProtected    types.Bool   `tfsdk:"is_delete_protected"`
 	IsHighAvailability   types.Bool   `tfsdk:"is_high_availability"`
 	ScalingStatus        types.Object `tfsdk:"scaling_status"`
 	ScalingSpec          types.Object `tfsdk:"scaling_spec"`
@@ -131,6 +132,7 @@ type DeploymentDataSource struct {
 	RemoteExecution      types.Object `tfsdk:"remote_execution"`
 	SchedulerSize        types.String `tfsdk:"scheduler_size"`
 	IsDevelopmentMode    types.Bool   `tfsdk:"is_development_mode"`
+	IsDeleteProtected    types.Bool   `tfsdk:"is_delete_protected"`
 	IsHighAvailability   types.Bool   `tfsdk:"is_high_availability"`
 }
 
@@ -261,6 +263,7 @@ func (data *DeploymentResource) ReadFromResponse(
 	data.DefaultTaskPodMemory = types.StringPointerValue(deployment.DefaultTaskPodMemory)
 	data.SchedulerSize = types.StringPointerValue((*string)(deployment.SchedulerSize))
 	data.IsDevelopmentMode = types.BoolPointerValue(deployment.IsDevelopmentMode)
+	data.IsDeleteProtected = types.BoolValue(deployment.IsDeleteProtected)
 	data.IsHighAvailability = types.BoolPointerValue(deployment.IsHighAvailability)
 	data.ScalingStatus, diags = ScalingStatusTypesObject(ctx, deployment.ScalingStatus)
 	if diags.HasError() {
@@ -365,6 +368,7 @@ func (data *DeploymentDataSource) ReadFromResponse(
 	data.DefaultTaskPodMemory = types.StringPointerValue(deployment.DefaultTaskPodMemory)
 	data.SchedulerSize = types.StringPointerValue((*string)(deployment.SchedulerSize))
 	data.IsDevelopmentMode = types.BoolPointerValue(deployment.IsDevelopmentMode)
+	data.IsDeleteProtected = types.BoolValue(deployment.IsDeleteProtected)
 	data.IsHighAvailability = types.BoolPointerValue(deployment.IsHighAvailability)
 	data.ScalingStatus, diags = ScalingStatusTypesObject(ctx, deployment.ScalingStatus)
 	if diags.HasError() {
