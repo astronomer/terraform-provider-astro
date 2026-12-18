@@ -65,6 +65,7 @@ func DeploymentsElementAttributeTypes() map[string]attr.Type {
 		"scheduler_size":        types.StringType,
 		"is_high_availability":  types.BoolType,
 		"is_development_mode":   types.BoolType,
+		"is_delete_protected":   types.BoolType,
 		"workload_identity":     types.StringType,
 		"external_ips": types.SetType{
 			ElemType: types.StringType,

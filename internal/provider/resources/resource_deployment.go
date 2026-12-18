@@ -120,6 +120,7 @@ func (r *DeploymentResource) Create(
 			IsCicdEnforced:       data.IsCicdEnforced.ValueBoolPointer(),
 			IsDagDeployEnabled:   data.IsDagDeployEnabled.ValueBoolPointer(),
 			IsDevelopmentMode:    data.IsDevelopmentMode.ValueBoolPointer(),
+			IsDeleteProtected:    data.IsDeleteProtected.ValueBoolPointer(),
 			IsHighAvailability:   data.IsHighAvailability.ValueBoolPointer(),
 			Name:                 data.Name.ValueString(),
 			Region:               data.Region.ValueStringPointer(),
@@ -184,6 +185,7 @@ func (r *DeploymentResource) Create(
 			IsCicdEnforced:       data.IsCicdEnforced.ValueBoolPointer(),
 			IsDagDeployEnabled:   data.IsDagDeployEnabled.ValueBoolPointer(),
 			IsDevelopmentMode:    data.IsDevelopmentMode.ValueBoolPointer(),
+			IsDeleteProtected:    data.IsDeleteProtected.ValueBoolPointer(),
 			IsHighAvailability:   data.IsHighAvailability.ValueBoolPointer(),
 			Name:                 data.Name.ValueString(),
 			ResourceQuotaCpu:     data.ResourceQuotaCpu.ValueStringPointer(),
@@ -417,6 +419,7 @@ func (r *DeploymentResource) Update(
 			IsCicdEnforced:       data.IsCicdEnforced.ValueBool(),
 			IsDagDeployEnabled:   data.IsDagDeployEnabled.ValueBool(),
 			IsDevelopmentMode:    data.IsDevelopmentMode.ValueBoolPointer(),
+			IsDeleteProtected:    data.IsDeleteProtected.ValueBoolPointer(),
 			IsHighAvailability:   data.IsHighAvailability.ValueBool(),
 			Name:                 data.Name.ValueString(),
 			ResourceQuotaCpu:     data.ResourceQuotaCpu.ValueStringPointer(),
@@ -479,6 +482,7 @@ func (r *DeploymentResource) Update(
 			IsCicdEnforced:       data.IsCicdEnforced.ValueBool(),
 			IsDagDeployEnabled:   data.IsDagDeployEnabled.ValueBool(),
 			IsDevelopmentMode:    data.IsDevelopmentMode.ValueBoolPointer(),
+			IsDeleteProtected:    data.IsDeleteProtected.ValueBoolPointer(),
 			IsHighAvailability:   data.IsHighAvailability.ValueBool(),
 			Name:                 data.Name.ValueString(),
 			ResourceQuotaCpu:     data.ResourceQuotaCpu.ValueStringPointer(),
@@ -758,6 +762,12 @@ func validateHybridConfig(ctx context.Context, data *models.DeploymentResource) 
 		diags.AddError(
 			"is_development_mode is not allowed for 'HYBRID' deployment",
 			"Please remove is_development_mode",
+		)
+	}
+	if data.IsDeleteProtected.ValueBool() {
+		diags.AddError(
+			"is_delete_protected is not allowed for 'HYBRID' deployment",
+			"Please remove is_delete_protected",
 		)
 	}
 	if !data.IsHighAvailability.IsNull() {

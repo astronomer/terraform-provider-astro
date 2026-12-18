@@ -1149,6 +1149,7 @@ resource "astro_deployment" "deployment_%s" {
 	executor = "%s"
 	is_cicd_enforced = %t
 	is_dag_deploy_enabled = %t
+	is_delete_protected = %t
 	is_development_mode = %t
 	is_high_availability = %t
 	name = "%s"
@@ -1173,6 +1174,7 @@ resource "astro_deployment" "deployment_%s" {
 				stringValue((*string)(deployment.Executor)),
 				deployment.IsCicdEnforced,
 				deployment.IsDagDeployEnabled,
+				deployment.IsDeleteProtected,
 				boolValue(deployment.IsDevelopmentMode),
 				boolValue(deployment.IsHighAvailability),
 				deployment.Name,
@@ -1198,6 +1200,7 @@ resource "astro_deployment" "deployment_%s" {
 	executor = "%s"
 	is_cicd_enforced = %t
 	is_dag_deploy_enabled = %t
+	is_delete_protected = %t
 	is_development_mode = %t
 	is_high_availability = %t
 	name = "%s"
@@ -1222,6 +1225,7 @@ resource "astro_deployment" "deployment_%s" {
 				stringValue((*string)(deployment.Executor)),
 				deployment.IsCicdEnforced,
 				deployment.IsDagDeployEnabled,
+				deployment.IsDeleteProtected,
 				boolValue(deployment.IsDevelopmentMode),
 				boolValue(deployment.IsHighAvailability),
 				deployment.Name,
